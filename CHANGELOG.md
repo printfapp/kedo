@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.0
+
+- Your plans are now .kedo files: one file holds a workspace's projects, people, tags and trackers, and is saved as you type. Open several side by side in tabs (⌘T, ⌘1…9), and double-click a .kedo file to open it.
+- Tracking: log things like feeds, water or medicine with one tap, from the top bar, the Track box (L) or the Calendar, with amounts, choices and notes; timers for things that take a while. Each tracker has its own page with daily counts, an hour-by-hour view and CSV export. Start from a ready-made set (Health, Habits, Baby) or make your own.
+- Planned amounts: give a task an amount (e.g. 200 ml), record what actually happened when you tick it done, and see counts and amounts in Reports.
+- Tags in the sidebar filter every view, and can be recoloured, renamed, merged and deleted there.
+- The `kedo` command line tool and MCP server now come with the app: Settings › Command line installs it. It works on .kedo files, and the app, the command and assistants such as Claude can change the same file at the same time.
+- Easier editing: Enter or F2 renames, A adds a task below, Shift+A adds a linked one; deleting or dropping a task inside a chain asks what to do and can remember your answer (Settings › Editing). Right-click a task to show it in the Calendar or the Gantt, or link the selected tasks in order.
+- Timeline: drag empty space to pan, right button + wheel to zoom, and a map of the whole plan in the corner.
+- Fixes: durations such as "1h 20m" are read correctly, and routines that start the evening before count in reports and the calendar.
+
 ## 0.1.2
 
 - First release: plan projects to the minute with a Gantt chart, a calendar (day, week, month, split by person), a network diagram and time reports by tag and person.
