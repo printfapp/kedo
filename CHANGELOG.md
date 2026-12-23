@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.3.0
+
+- Dark mode: kedo follows your system's setting, or choose Light or Dark in Settings › Appearance.
+- A new .kedo file opens straight on its first project, named after the file. Importing a plan as a new project replaces that project while it's still empty.
+- The New task, Import / Export and Settings dialogs can be moved by dragging their title. Double-click the title to put one back.
+- The keyboard hints at the bottom of the Gantt and Calendar are shorter: each key has an icon, and hovering it says what it does.
+- Narrow windows: the top bar no longer runs into itself. The logo drops its name, the workspace and project names make room, and pinned trackers that don't fit are hidden.
+- Trackers: a tracker's page has a way back to Trackers, its form has Cancel (and Esc), and deleting a tracker returns to Trackers. The amount field is now called Unit.
+- Fixes: pressing N right after closing the New task dialog with Esc opens it again.
+
 ## 0.2.0
 
 - Your plans are now .kedo files: one file holds a workspace's projects, people, tags and trackers, and is saved as you type. Open several side by side in tabs (⌘T, ⌘1…9), and double-click a .kedo file to open it.
