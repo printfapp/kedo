@@ -1,0 +1,13 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Main window: save and open dialogs (exports, .kedo workspaces), writing the chosen file (exports); the title bar's light or dark (Settings › Appearance)",
+  "windows": ["main"],
+  "permissions": [
+    "core:default",
+    "dialog:allow-save",
+    "dialog:allow-open",
+    "fs:allow-write-text-file",
+    "core:window:allow-set-theme"
+  ]
+}

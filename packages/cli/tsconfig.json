@@ -1,0 +1,9 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2022", "DOM"],
+    "types": ["node"],
+    "paths": { "@addons": ["./src/addons.ts", "./src/addons.none.ts"] }
+  },
+  "include": ["src", "rolldown.config.ts"]
+}

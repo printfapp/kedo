@@ -1,0 +1,30 @@
+# Checks every pull request and every push: types, lint, unit tests, the build,
+# and the end-to-end tests (the desktop app on .kedo files). GitHub's own
+# runners only.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm lint
+      - run: pnpm test
+      - run: pnpm build
+      - name: End-to-end tests (Google Chrome, already on the runner)
+        run: pnpm --filter @kedo/app e2e

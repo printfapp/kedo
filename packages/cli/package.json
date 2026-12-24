@@ -1,0 +1,23 @@
+{
+  "name": "@kedo/cli",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "bin": {
+    "kedo": "./dist/kedo.mjs"
+  },
+  "scripts": {
+    "build": "rolldown -c rolldown.config.ts",
+    "test": "rolldown -c rolldown.config.ts --silent && vitest run",
+    "typecheck": "tsc -p ."
+  },
+  "dependencies": {
+    "@kedo/client": "workspace:*",
+    "@kedo/core": "workspace:*",
+    "@kedo/ops": "workspace:*",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "rolldown": "1.3.4"
+  }
+}

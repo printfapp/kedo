@@ -1,0 +1,7 @@
+{
+  "mainBinaryName": "kedo-app",
+  "bundle": {
+    "externalBin": [],
+    "resources": { "binaries/kedo-cli.gz": "kedo-cli.gz" }
+  }
+}

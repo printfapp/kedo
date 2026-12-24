@@ -1,0 +1,38 @@
+{
+  "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
+  "productName": "kedo",
+  "version": "0.3.0",
+  "identifier": "app.printf.kedo",
+  "build": {
+    "frontendDist": "../dist",
+    "devUrl": "http://127.0.0.1:1441",
+    "beforeDevCommand": "node ../packages/cli/scripts/sidecar.mjs && pnpm dev",
+    "beforeBuildCommand": "node ../packages/cli/scripts/sidecar.mjs && pnpm build"
+  },
+  "app": {
+    "windows": [],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.icns", "icons/icon.ico"],
+    "android": {
+      "debugApplicationIdSuffix": ".debug"
+    },
+    "category": "Productivity",
+    "shortDescription": "Minute-accurate planning: Gantt, calendar, network, reports",
+    "externalBin": ["binaries/kedo-cli"],
+    "fileAssociations": [
+      {
+        "ext": ["kedo"],
+        "name": "kedo workspace",
+        "description": "kedo workspace",
+        "role": "Editor",
+        "mimeType": "application/x-kedo-workspace"
+      }
+    ]
+  }
+}

@@ -1,0 +1,71 @@
+# Node
+node_modules/
+dist/
+coverage/
+.vite/
+tsconfig.tsbuildinfo
+**/*.tsbuildinfo
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.yarn/
+.yarnrc.yml
+.pnp.*
+
+# Editors
+.vscode/*
+# Share the debug / task / extension configs so everyone gets the
+# same Rust-debugging setup out of the box. settings.json is still
+# ignored — it's often personal preference noise.
+!.vscode/launch.json
+!.vscode/tasks.json
+!.vscode/extensions.json
+.idea/
+*.swp
+.DS_Store
+
+# Tauri / Rust
+src-tauri/target/
+src-tauri/gen/schemas/
+# Cargo.lock is committed for reproducible app builds.
+
+# Env
+.env
+.env.local
+.env.*.local
+
+# Playwright
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+tests/rust/
+packs/
+a.sh
+history-builds/
+src-tauri/src/__sync.rs__
+yaml2json/target/
+aa.json
+scripts/sync_to_cmdbook.py
+package-lock.json
+src-tauri/cmdbook-core/target/
+profiles/
+__pycache__/
+default/cmdbook-entitlement.json
+src-tauri/keys/ed25519_pub.pem
+dist-test/
+src-tauri/target-test/
+src-tauri/target-production/
+err-reports/
+demo/one-click/cmdbook-export-*.json
+
+# kedo
+
+# Playwright
+app/test-results/
+app/demo-output/
+app/playwright-report/
+
+# CLI bundle
+packages/cli/dist/

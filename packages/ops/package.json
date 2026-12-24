@@ -1,0 +1,19 @@
+{
+  "name": "@kedo/ops",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run --testTimeout=30000",
+    "typecheck": "tsc -p ."
+  },
+  "dependencies": {
+    "@kedo/client": "workspace:*",
+    "@kedo/core": "workspace:*",
+    "fractional-indexing": "^4.0.0",
+    "zod": "^4.6.7"
+  }
+}

@@ -1,0 +1,149 @@
+@import "tailwindcss";
+
+/* The design tokens (visual language). */
+@theme {
+  --font-sans: Inter, ui-sans-serif, system-ui, sans-serif;
+  --color-ink: #1f2328;
+  --color-muted: #5b636e;
+  --color-line: #e4e6ea;
+  --color-line-soft: #f1f2f4;
+  --color-ground: #f6f7f9;
+  --color-chip: #eef0f3;
+  --color-accent: #2f6feb;
+  --color-accent-strong: #1d4fb8;
+  --color-accent-soft: #e8f0fe;
+  --color-now: #d0342c;
+  --color-warn-bg: #fdebd8;
+  --color-warn-fg: #8a3d05;
+  /* Surfaces: panels, menus, dialogs, rows (was bg-white). */
+  --color-panel: #ffffff;
+  /* Fields' borders, and the lighter one of tracks and quiet borders. */
+  --color-field: #c9cdd3;
+  --color-field-soft: #d3d7dd;
+  /* Hour lines, empty marks, the quietest text. */
+  --color-faint: #9aa1ab;
+  /* Dark tips and tags on a light page (hover labels on the Gantt). */
+  --color-tip: #3a3f47;
+  --color-ok-bg: #e3f2e8;
+  --color-ok-fg: #1e6b3a;
+  --color-bad-bg: #fdecec;
+  /* A dialog's edge: none on light (its shadow is enough), a light line on dark. */
+  --color-edge: transparent;
+}
+
+/* Dark: chosen (Settings › Appearance), or the system's when nothing is chosen. */
+:root[data-theme="dark"] {
+  --color-ink: #e6e8eb;
+  --color-muted: #9aa3ae;
+  --color-line: #2c313a;
+  --color-line-soft: #22262d;
+  --color-ground: #0f1115;
+  --color-chip: #262b33;
+  --color-accent: #4c8dff;
+  --color-accent-strong: #8ab4ff;
+  --color-accent-soft: #1b2a45;
+  --color-now: #f0574c;
+  --color-warn-bg: #3a2614;
+  --color-warn-fg: #f2ad6b;
+  --color-panel: #171a20;
+  --color-field: #3a404a;
+  --color-field-soft: #343a43;
+  --color-faint: #6b7380;
+  --color-tip: #6a7381;
+  --color-ok-bg: #16301f;
+  --color-ok-fg: #74d39c;
+  --color-bad-bg: #3a1a1c;
+  --color-edge: #3f4652;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --color-ink: #e6e8eb;
+    --color-muted: #9aa3ae;
+    --color-line: #2c313a;
+    --color-line-soft: #22262d;
+    --color-ground: #0f1115;
+    --color-chip: #262b33;
+    --color-accent: #4c8dff;
+    --color-accent-strong: #8ab4ff;
+    --color-accent-soft: #1b2a45;
+    --color-now: #f0574c;
+    --color-warn-bg: #3a2614;
+    --color-warn-fg: #f2ad6b;
+    --color-panel: #171a20;
+    --color-field: #3a404a;
+    --color-field-soft: #343a43;
+    --color-faint: #6b7380;
+    --color-tip: #6a7381;
+    --color-ok-bg: #16301f;
+    --color-ok-fg: #74d39c;
+    --color-bad-bg: #3a1a1c;
+    --color-edge: #3f4652;
+  }
+}
+
+/* Every dialog: an edge inside its rounded corners (dark needs it to stand out). */
+dialog {
+  outline: 1px solid var(--color-edge);
+  outline-offset: -1px;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--color-ground);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Grid pane scrolls in sync with the chart; only the chart shows a scrollbar. */
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* The Gantt zoom slider: a thin grey track and a small round thumb. */
+input[type="range"].kedo-zoom {
+  appearance: none;
+  height: 16px;
+  background: transparent;
+  cursor: pointer;
+}
+input[type="range"].kedo-zoom::-webkit-slider-runnable-track {
+  height: 3px;
+  border-radius: 999px;
+  background: var(--color-field-soft);
+}
+input[type="range"].kedo-zoom::-moz-range-track {
+  height: 3px;
+  border-radius: 999px;
+  background: var(--color-field-soft);
+}
+input[type="range"].kedo-zoom::-webkit-slider-thumb {
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  margin-top: -4.5px;
+  border-radius: 999px;
+  background: var(--color-panel);
+  border: 1.5px solid var(--color-faint);
+  box-shadow: 0 1px 2px rgba(20, 24, 31, 0.15);
+}
+input[type="range"].kedo-zoom::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  background: var(--color-panel);
+  border: 1.5px solid var(--color-faint);
+}
+input[type="range"].kedo-zoom:hover::-webkit-slider-thumb {
+  border-color: var(--color-ink);
+}

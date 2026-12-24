@@ -1,0 +1,10 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "jsx": "react-jsx",
+    "types": ["vite/client", "node"],
+    "paths": { "@/*": ["./src/*"], "@addons": ["./src/addons.ts", "./src/addons.none.ts"] }
+  },
+  "include": ["src", "e2e", "vite.config.ts", "playwright.config.ts", "playwright.files.config.ts"]
+}

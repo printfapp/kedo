@@ -1,0 +1,8 @@
+{
+  "$schema": "../gen/schemas/mobile-schema.json",
+  "identifier": "mobile",
+  "description": "Mobile: reminders as local notifications (scheduled, cancelled, permission asked)",
+  "platforms": ["iOS", "android"],
+  "windows": ["main"],
+  "permissions": ["notification:default"]
+}

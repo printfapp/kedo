@@ -1,0 +1,48 @@
+[package]
+name = "kedo"
+version = "0.3.0"
+description = "kedo desktop app"
+authors = []
+license = "AGPL-3.0-only"
+repository = "https://github.com/printfapp/kedo"
+edition = "2024"
+rust-version = "1.92"
+
+# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
+
+[lib]
+name = "kedo_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2.8.0", features = [] }
+
+[dependencies]
+serde_json = "1.0"
+serde = { version = "1.0", features = ["derive"] }
+log = "0.4"
+tauri = { version = "2.13.0", features = [] }
+tauri-plugin-log = "2"
+tauri-plugin-dialog = "2"
+tauri-plugin-fs = "2"
+tokio = { version = "1", features = ["time"] }
+
+[target.'cfg(any(target_os = "macos", windows, target_os = "linux"))'.dependencies]
+tauri-plugin-single-instance = "2"
+
+# Mobile: reminders as local notifications, scheduled by the page.
+[target.'cfg(any(target_os = "ios", target_os = "android"))'.dependencies]
+tauri-plugin-notification = "2"
+
+# iOS: the web view's own safe-area insets turned off (lib.rs), as the page
+# lays the safe areas out itself; the same versions Tauri uses.
+[target.'cfg(target_os = "ios")'.dependencies]
+objc2 = "0.6"
+
+# Linux ships the kedo command gzipped (cli.rs, tauri.linux.conf.json).
+[target.'cfg(target_os = "linux")'.dependencies]
+flate2 = "1"
+
+# In-app updates are an add-on of the official builds (the `updates` feature).
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(feature, values("updates"))'] }
