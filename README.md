@@ -2,11 +2,7 @@
 
 **Plan to the minute.** A desktop app for planning projects and days: a Gantt chart with links and a critical path, a calendar split by person, routines with checklists, optional tasks, trackers, time tracking and reports by tag and person.
 
-[![kedo's re-planned on the Gantt](<img width="1280" height="720" alt="kedo-gantt" src="https://github.com/user-attachments/assets/a45176e4-b50e-4f57-9f11-427fb34d794f" />)](https://github.com/user-attachments/assets/51a3a4be-dc4a-4d12-bbbb-407ae6fc9fb9)
-
-
-
-
+[![kedo's re-planned on the Gantt](<img width="1280" height="720" alt="kedo-gantt_0001" src="https://github.com/user-attachments/assets/9a9e0e30-d01b-44fc-8c60-92306b6142ea" />)](https://github.com/user-attachments/assets/51a3a4be-dc4a-4d12-bbbb-407ae6fc9fb9)
 
 - **Your plans are a file.** A workspace is a `.kedo` file on your computer: no account, works offline, and you can keep it wherever you keep your files.
 - **Scheduled for you.** Tasks follow their links, durations and fixed starts; the critical path and overlaps show as you plan.
