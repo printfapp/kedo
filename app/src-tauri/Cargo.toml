@@ -1,6 +1,6 @@
 [package]
 name = "kedo"
-version = "0.3.0"
+version = "0.3.1"
 description = "kedo desktop app"
 authors = []
 license = "AGPL-3.0-only"

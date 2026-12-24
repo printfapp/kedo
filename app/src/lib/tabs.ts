@@ -46,7 +46,14 @@ export function tabAction(e: KeyboardEvent): TabAction | null {
 }
 
 /** What the strip asks of a tab's frame. */
-export type ToTab = { type: "kedo:flush" };
+export type ToTab =
+  /** Write every change (before the tab closes). */
+  | { type: "kedo:flush" }
+  /**
+   * Show a menu under the strip's button at `x` (the kedo menu, or the open
+   * tab's ▾: FrameMenus.tsx); the same again, or null, closes it.
+   */
+  | { type: "kedo:menu"; which: "app" | "workspace" | null; x: number };
 
 const NAME = /^kedo-tab:([^:]+):(.*)$/;
 const named = typeof window !== "undefined" && window.parent !== window ? NAME.exec(window.name) : null;

@@ -1,11 +1,13 @@
-// The workspace menu, beside "kedo" in the top bar: the workspace in use and,
-// for a file, whether it's saved; the files on this computer to switch to;
-// New workspace…, Open…, Save a copy…, Show in Finder, Close workspace. An
-// add-on adds its own places and actions (lib/addons.ts workspaceMenu).
+// The workspace menus. Two parts: what isn't about the workspace in use (the
+// files on this computer and an add-on's places to switch to, New workspace…,
+// Open…: AppItems) and what is (Save a copy…, Show in Finder, an add-on's
+// actions, Close workspace: WorkspaceItems). On the desktop they are the kedo
+// menu left of the tabs and the open tab's ▾ (TabStrip.tsx, FrameMenus.tsx); in
+// a browser page, the workspace's button in the top bar, with both.
 
 import { FileStore } from "@kedo/client";
 import { Check, ChevronDown, FileText } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { type Act, addons } from "@/lib/addons";
 import { fileName, leaveWorkspace, openFile, recentFiles } from "@/lib/connections";
 import { desktop, files } from "@/lib/desktop";
@@ -19,84 +21,136 @@ export const leaveFor = (go: () => void) => void flushWrites().finally(go);
 
 const noLabel = () => ({ name: workspaceName, title: workspaceName, icon: null });
 
-export function WorkspaceMenu() {
-  const [open, setOpen] = useState(false);
-  const box = useRef<HTMLDivElement>(null);
+/** Closes on a click outside `box` and on Escape, while `open`. */
+export function useDismiss(open: boolean, close: () => void, box: React.RefObject<HTMLElement | null>) {
   useEffect(() => {
     if (!open) return;
-    const outside = (e: MouseEvent) => !box.current?.contains(e.target as Node) && setOpen(false);
-    const esc = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    const outside = (e: MouseEvent) => !box.current?.contains(e.target as Node) && close();
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && close();
     window.addEventListener("mousedown", outside);
     window.addEventListener("keydown", esc);
     return () => {
       window.removeEventListener("mousedown", outside);
       window.removeEventListener("keydown", esc);
     };
-  }, [open]);
-  const menu = addons.workspaceMenu;
-  const label = (menu?.useLabel ?? noLabel)();
-  const name = inFile ? workspaceName : label.name;
-  const act: Act = (f) => () => {
-    setOpen(false);
+  }, [open, close, box]);
+}
+
+/** A menu item's run: closes the menu, runs it, says what went wrong. */
+export const makeAct =
+  (close: () => void): Act =>
+  (f) =>
+  () => {
+    close();
     void Promise.resolve()
       .then(f)
       .catch((e) => toast(String(e)));
   };
+
+/** The workspace's name, title and icon (a file, or as its add-on says). */
+export function useWorkspaceLabel() {
+  const label = (addons.workspaceMenu?.useLabel ?? noLabel)();
+  return inFile
+    ? {
+        name: workspaceName,
+        title: connection.path ?? "",
+        icon: <FileText size={15} aria-hidden className="shrink-0 text-accent" />,
+      }
+    : label;
+}
+
+/**
+ * Not about the workspace in use: the places to switch to (files on this
+ * computer, an add-on's), New workspace…, Open…. On the desktop the kedo menu
+ * left of the tabs (TabStrip.tsx, shown by FrameMenus.tsx).
+ */
+export function AppItems({ act }: { act: Act }) {
+  const menu = addons.workspaceMenu;
+  return (
+    <>
+      {desktop && <Heading>Files on this computer</Heading>}
+      {(desktop ? recentFiles() : []).map((c) => (
+        <Item
+          key={c.id}
+          current={c.id === connection.id}
+          onClick={act(() => c.id !== connection.id && leaveFor(() => openFile(c.path ?? "")))}
+        >
+          <span className="font-semibold">{fileName(c.path ?? "")}</span>
+          <span className="min-w-0 flex-1 truncate text-[12px] text-muted">
+            {(c.path ?? "").replace(/[\\/][^\\/]*$/, "")}
+          </span>
+        </Item>
+      ))}
+      {menu && <menu.Places act={act} />}
+      {desktop && (
+        <>
+          <div className="my-1 h-px bg-line" />
+          <Action onClick={act(newWorkspaceFile)}>New workspace…</Action>
+          <Action onClick={act(openWorkspaceFile)}>Open…</Action>
+        </>
+      )}
+    </>
+  );
+}
+
+/** About the workspace in use: Save a copy…, Show in Finder, an add-on's, Close workspace. On the desktop the open tab's ▾. */
+export function WorkspaceItems({ act }: { act: Act }) {
+  const menu = addons.workspaceMenu;
+  return (
+    <>
+      {inFile && (
+        <>
+          <Action
+            onClick={act(async () => {
+              const path = await files.pickSave(`${workspaceName} copy.kedo`);
+              if (!path || !(kedo instanceof FileStore)) return;
+              await files.write(path, kedo.toText());
+              toast(`Saved a copy: ${fileName(path)} (you're still in ${workspaceName})`);
+            })}
+          >
+            Save a copy…
+          </Action>
+          <Action onClick={act(() => files.reveal(connection.path ?? ""))}>Show in Finder</Action>
+        </>
+      )}
+      {menu && <menu.Actions act={act} />}
+      {desktop && <Action onClick={act(() => leaveFor(leaveWorkspace))}>Close workspace</Action>}
+    </>
+  );
+}
+
+/** The menu's box, under what opened it. */
+export const menuBox =
+  "z-50 flex w-[380px] flex-col gap-0.5 rounded-lg border border-line bg-panel p-2 text-[13px] shadow-lg";
+
+/** Without tabs (a browser page): the workspace in the top bar, and its menu with both parts. */
+export function WorkspaceMenu() {
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  const close = useCallback(() => setOpen(false), []);
+  useDismiss(open, close, box);
+  const { name, title, icon } = useWorkspaceLabel();
+  const act = makeAct(close);
   return (
     <div ref={box} className="relative flex shrink-0 items-center gap-2">
       <button
         type="button"
         aria-label={`Workspace: ${name}`}
         aria-expanded={open}
-        title={inFile ? connection.path : label.title}
+        title={title}
         onClick={() => setOpen(!open)}
         className="flex items-center gap-1.5 rounded-md border border-transparent px-2 py-1 text-[14px] font-semibold hover:border-line hover:bg-ground"
       >
-        {inFile ? <FileText size={15} aria-hidden className="shrink-0 text-accent" /> : label.icon}
+        {icon}
         <span className="max-w-[220px] truncate">{name}</span>
         <ChevronDown size={12} aria-hidden className="shrink-0 text-muted" />
       </button>
       {inFile && <SaveState />}
       {open && (
-        <div
-          role="dialog"
-          aria-label="Workspaces"
-          className="absolute top-9 left-0 z-50 flex w-[380px] flex-col gap-0.5 rounded-lg border border-line bg-panel p-2 text-[13px] shadow-lg"
-        >
-          {desktop && <Heading>Files on this computer</Heading>}
-          {(desktop ? recentFiles() : []).map((c) => (
-            <Item
-              key={c.id}
-              current={c.id === connection.id}
-              onClick={act(() => c.id !== connection.id && leaveFor(() => openFile(c.path ?? "")))}
-            >
-              <span className="font-semibold">{fileName(c.path ?? "")}</span>
-              <span className="min-w-0 flex-1 truncate text-[12px] text-muted">
-                {(c.path ?? "").replace(/[\\/][^\\/]*$/, "")}
-              </span>
-            </Item>
-          ))}
-          {menu && <menu.Places act={act} />}
+        <div role="dialog" aria-label="Workspaces" className={cn("absolute top-9 left-0", menuBox)}>
+          <AppItems act={act} />
           <div className="my-1 h-px bg-line" />
-          {desktop && <Action onClick={act(newWorkspaceFile)}>New workspace…</Action>}
-          {desktop && <Action onClick={act(openWorkspaceFile)}>Open…</Action>}
-          {inFile && (
-            <>
-              <Action
-                onClick={act(async () => {
-                  const path = await files.pickSave(`${workspaceName} copy.kedo`);
-                  if (!path || !(kedo instanceof FileStore)) return;
-                  await files.write(path, kedo.toText());
-                  toast(`Saved a copy: ${fileName(path)} (you're still in ${workspaceName})`);
-                })}
-              >
-                Save a copy…
-              </Action>
-              <Action onClick={act(() => files.reveal(connection.path ?? ""))}>Show in Finder</Action>
-            </>
-          )}
-          {menu && <menu.Actions act={act} />}
-          {desktop && <Action onClick={act(() => leaveFor(leaveWorkspace))}>Close workspace</Action>}
+          <WorkspaceItems act={act} />
         </div>
       )}
     </div>
@@ -104,7 +158,7 @@ export function WorkspaceMenu() {
 }
 
 /** "Saved", "Saving…", or why it couldn't, with Try again. */
-function SaveState() {
+export function SaveState() {
   const s = useSaving();
   if (s.state === "failed")
     return (

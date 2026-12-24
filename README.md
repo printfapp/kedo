@@ -2,7 +2,7 @@
 
 **Plan to the minute.** A desktop app for planning projects and days: a Gantt chart with links and a critical path, a calendar split by person, routines with checklists, optional tasks, trackers, time tracking and reports by tag and person.
 
-https://github.com/user-attachments/assets/5e15f0d1-dcff-4d4f-94d9-748b83acc15f
+https://github.com/user-attachments/assets/149d1b85-77e1-415d-a5b2-495aaed15092
 
 ▶ [Watch the full 4½-minute tour on YouTube](https://www.youtube.com/watch?v=5qVoRDtePgo): a birthday party planned with the form and as text, re-planned on the Gantt, seen as a network, in a calendar split by person, in reports, routines and trackers.
 

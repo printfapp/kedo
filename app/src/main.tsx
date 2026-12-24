@@ -8,6 +8,7 @@ import { createRoot } from "react-dom/client";
 import { TrackerPage } from "./components/trackers/TrackerPage";
 import { TrackersPage } from "./components/trackers/TrackersPage";
 import { AskDialog } from "./components/ui/AskDialog";
+import { FrameMenus } from "./components/ui/FrameMenus";
 import "./index.css";
 import { addons } from "./lib/addons";
 import { desktop } from "./lib/desktop";
@@ -103,6 +104,8 @@ const Before = ({ children }: { children: React.ReactNode }) => (
   <StrictMode>
     <QueryClientProvider client={queryClient}>
       {children}
+      {/* The strip's kedo menu (a tab showing Start, or a file it can't find). */}
+      {tabKey && <FrameMenus workspace={false} />}
       <Dialogs />
       <AskDialog />
     </QueryClientProvider>

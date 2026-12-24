@@ -6,9 +6,13 @@
 // Linux, handed over by the single-instance plugin) opens in a tab. The tabs
 // are remembered for the next launch. Tabs: ⌘T / Ctrl+T, ⌘W / Ctrl+W, Ctrl+Tab,
 // ⌘1…9 (lib/tabs.ts tabAction; on macOS ⌘T and ⌘W are menu items, lib.rs);
-// dragged to reorder. The window's title is the open tab's.
-import { FileText, Plus, X } from "lucide-react";
+// dragged to reorder. The window's title is the open tab's. Left of the tabs,
+// the kedo menu (New workspace…, Open…, the places to switch to); the open
+// tab's ▾, its workspace's menu (Save a copy…, Show in Finder, Close…). The
+// frame shows them (FrameMenus.tsx), as they need its workspace.
+import { ChevronDown, FileText, Plus, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { ChannelBadge } from "@/components/ui/ChannelBadge";
 import { addons } from "@/lib/addons";
 import {
   type Connection,
@@ -252,12 +256,22 @@ export function TabStrip() {
     frames.current.get(state.active)?.contentWindow?.focus();
   }, [state.active]);
 
+  /** Shows a menu in the open tab's frame, under the button (null: closes it). */
+  const menu = (which: "app" | "workspace" | null, from?: HTMLElement | null) => {
+    const x = from?.getBoundingClientRect().left ?? 0;
+    for (const [key, f] of frames.current)
+      f.contentWindow?.postMessage(
+        { type: "kedo:menu", which: key === stateRef.current.active ? which : null, x } satisfies ToTab,
+        window.location.origin,
+      );
+  };
+
   // Dragging a tab along the strip reorders the tabs (a click without moving opens it).
   const drag = useRef<{ key: string; x: number; moved: boolean } | null>(null);
   const tabEls = useRef(new Map<string, HTMLElement>());
   const [dragging, setDragging] = useState<string | null>(null);
   const onDown = (e: React.PointerEvent, key: string) => {
-    if (e.button !== 0 || (e.target as HTMLElement).closest("[data-close]")) return;
+    if (e.button !== 0 || (e.target as HTMLElement).closest("[data-close],[data-menu]")) return;
     drag.current = { key, x: e.clientX, moved: false };
     (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
   };
@@ -291,7 +305,24 @@ export function TabStrip() {
 
   return (
     <div className="flex h-screen flex-col bg-ground text-[13px] text-ink">
-      <div className="flex h-9 shrink-0 items-end gap-0.5 bg-line px-2">
+      <div
+        className="flex h-9 shrink-0 items-end gap-0.5 bg-line px-2"
+        onPointerDown={(e) => !(e.target as HTMLElement).closest("[data-menu]") && menu(null)}
+      >
+        <div className="mr-1 mb-0.5 flex shrink-0 items-center gap-1.5">
+          <button
+            type="button"
+            data-menu
+            aria-label="kedo menu"
+            title="New workspace, Open…, and the workspaces to switch to"
+            onClick={(e) => menu("app", e.currentTarget)}
+            className="flex h-7 items-center gap-0.5 rounded-md px-1.5 hover:bg-panel/50"
+          >
+            <img src="/favicon.svg" alt="" className="size-5" />
+            <ChevronDown size={12} aria-hidden className="text-muted" />
+          </button>
+          <ChannelBadge />
+        </div>
         <div role="tablist" aria-label="Open workspaces" className="flex min-w-0 items-end gap-0.5">
           {state.tabs.map((t) => {
             const c = t.id ? connectionById(t.id) : undefined;
@@ -326,6 +357,18 @@ export function TabStrip() {
                   {c && !isFile(c) && addons.tabs?.icon}
                   <span className={`truncate ${on ? "font-semibold" : "font-medium"}`}>{label}</span>
                 </button>
+                {on && t.id && (
+                  <button
+                    type="button"
+                    data-menu
+                    aria-label={`Workspace: ${label}`}
+                    title={c ? (isFile(c) ? c.path : (addons.tabs?.title(c) ?? c.url)) : undefined}
+                    onClick={() => menu("workspace", tabEls.current.get(t.key))}
+                    className="flex size-5 shrink-0 items-center justify-center rounded text-muted hover:bg-line hover:text-ink"
+                  >
+                    <ChevronDown size={12} aria-hidden />
+                  </button>
+                )}
                 <button
                   type="button"
                   data-close

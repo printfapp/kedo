@@ -8,22 +8,27 @@ import { IoDialog } from "@/components/io/IoDialog";
 import { PinnedTrackers, TimerBar, TrackBox } from "@/components/trackers/QuickTrack";
 import { AmountDialog } from "@/components/ui/AmountDialog";
 import { Button } from "@/components/ui/button";
+import { ChannelBadge } from "@/components/ui/ChannelBadge";
 import { ChoiceDialog } from "@/components/ui/ChoiceDialog";
+import { FrameMenus } from "@/components/ui/FrameMenus";
 import { Input } from "@/components/ui/input";
 import { ScopeDialog } from "@/components/ui/ScopeDialog";
 import { SettingsDialog } from "@/components/ui/SettingsDialog";
 import { ShortcutsDialog, useShortcuts } from "@/components/ui/ShortcutsDialog";
 import { TaskMenu } from "@/components/ui/TaskMenu";
-import { WorkspaceMenu } from "@/components/ui/WorkspaceMenu";
+import { SaveState, WorkspaceMenu } from "@/components/ui/WorkspaceMenu";
 import { addons, useRoom, useUser } from "@/lib/addons";
 import { confirmBox } from "@/lib/ask";
 import { desktop } from "@/lib/desktop";
 import { useTrackers } from "@/lib/entries";
-import { kedo, qk, useCreateProject, useDeleteProject, usePeople, useProjects, useRenameProject } from "@/lib/kedo";
+import { inFile, kedo, qk, useCreateProject, usePeople, useProjects, useRenameProject } from "@/lib/kedo";
 import { PALETTE, personColor } from "@/lib/ops";
 import { projectKey, useTags } from "@/lib/project";
 import { toast, useUi } from "@/lib/store";
+import { tabKey } from "@/lib/tabs";
 import { cn } from "@/lib/utils";
+import { ProjectButton } from "./ProjectButton";
+import { useDeleteProjectAsked } from "./projectDelete";
 
 export const VIEWS = [
   { id: "gantt", label: "Gantt" },
@@ -94,48 +99,27 @@ function Header({
   me: string | null;
 }) {
   const user = useUser();
-  const navigate = useNavigate();
   const initials = (user?.name || user?.email || "?").slice(0, 2);
   const [io, setIo] = useState(false);
-  const sidebarOpen = useUi((u) => u.sidebarOpen);
-  const { data: projects } = useProjects();
 
   return (
     // A narrow window (under 1024px): tighter, and the shortcuts button goes (? opens them).
     <header className="flex h-12 shrink-0 items-center gap-2 border-b border-line bg-panel px-4 lg:gap-4">
-      <div className="flex shrink-0 items-center gap-1.5 text-base font-bold tracking-tight">
-        <img src="/favicon.svg" alt="kedo" className="h-6 w-6" />
-        {/* A narrow window: the logo alone, the room to the names. */}
-        <span className="hidden lg:inline" aria-hidden>
-          kedo
-        </span>
-        {__KEDO_CHANNEL__ !== "production" && (
-          <span
-            title={`A ${__KEDO_CHANNEL__} build: its own settings, sign-ins and data`}
-            className="rounded bg-warn-bg px-1.5 py-px text-[10px] font-semibold tracking-wide text-warn-fg uppercase"
-          >
-            {__KEDO_CHANNEL__}
+      {/* In a tab (the desktop app), the strip above has the logo and the workspace: the bar starts with the project. */}
+      {!tabKey && (
+        <div className="flex shrink-0 items-center gap-1.5 text-base font-bold tracking-tight">
+          <img src="/favicon.svg" alt="kedo" className="h-6 w-6" />
+          {/* A narrow window: the logo alone, the room to the names. */}
+          <span className="hidden lg:inline" aria-hidden>
+            kedo
           </span>
-        )}
-      </div>
-      {(desktop || addons.workspaceMenu) && <WorkspaceMenu />}
-      {projectName && projectId && sidebarOpen && <ProjectTitle id={projectId} name={projectName} />}
-      {projectId && !sidebarOpen && (
-        // With the sidebar hidden, the title switches projects.
-        <select
-          aria-label="Project"
-          value={projectId}
-          onChange={(e) =>
-            void navigate({ to: "/p/$projectId/$view", params: { projectId: e.target.value, view: view ?? "gantt" } })
-          }
-          className="max-w-[220px] min-w-20 truncate rounded-md border border-transparent bg-transparent py-1 pr-1 text-sm font-semibold hover:border-line"
-        >
-          {projects?.map((p) => (
-            <option key={p.id} value={p.id}>
-              {p.name}
-            </option>
-          ))}
-        </select>
+          <ChannelBadge />
+        </div>
+      )}
+      {!tabKey && (desktop || addons.workspaceMenu) && <WorkspaceMenu />}
+      {tabKey && <FrameMenus />}
+      {projectName && projectId && (
+        <ProjectButton id={projectId} name={projectName} view={view} onImportExport={() => setIo(true)} />
       )}
       {projectId && (
         <nav aria-label="Views" className="flex gap-0.5 rounded-lg bg-chip p-[3px]">
@@ -155,18 +139,8 @@ function Header({
         </nav>
       )}
       <div className="flex-1" />
+      {tabKey && inFile && <SaveState />}
       <PinnedTrackers me={me} />
-      {projectId && (
-        <Button
-          variant="ghost"
-          size="sm"
-          className="shrink-0"
-          onClick={() => setIo(true)}
-          title="YAML, JSON, CSV and calendar (ICS)"
-        >
-          Import / Export
-        </Button>
-      )}
       <Button
         variant="ghost"
         size="sm"
@@ -180,42 +154,6 @@ function Header({
       {io && projectId && <IoDialog projectId={projectId} onClose={() => setIo(false)} />}
       <AccountMenu name={user?.name ?? ""} email={user?.email ?? ""} initials={initials} />
     </header>
-  );
-}
-
-/** A project's name; click (or double-click in the sidebar) to rename it. */
-function ProjectTitle({ id, name, className }: { id: string; name: string; className?: string }) {
-  const [editing, setEditing] = useState(false);
-  const rename = useRenameProject();
-  if (editing)
-    return (
-      <Input
-        autoFocus
-        aria-label="Project name"
-        defaultValue={name}
-        onFocus={(e) => e.currentTarget.select()}
-        onKeyDown={(e) => {
-          e.stopPropagation();
-          if (e.key === "Escape") setEditing(false);
-          if (e.key === "Enter") e.currentTarget.blur();
-        }}
-        onBlur={(e) => {
-          const v = e.currentTarget.value.trim();
-          if (v && v !== name) rename.mutate({ id, name: v });
-          setEditing(false);
-        }}
-        className="h-7 w-56 text-sm font-semibold"
-      />
-    );
-  return (
-    <button
-      type="button"
-      title="Rename the project"
-      onClick={() => setEditing(true)}
-      className={cn("max-w-[260px] min-w-20 truncate rounded px-1 text-sm font-semibold hover:bg-ground", className)}
-    >
-      {name}
-    </button>
   );
 }
 
@@ -237,7 +175,7 @@ function Sidebar({ activeId, view }: { activeId?: string; view?: string }) {
   const rename = useRenameProject();
   const hiddenPeople = useUi((u) => u.hiddenPeople);
   const hiddenTags = useUi((u) => u.hiddenTags);
-  const removeProject = useDeleteProject();
+  const removeProject = useDeleteProjectAsked(activeId, view);
   const [menu, setMenu] = useState<{ id: string; name: string; x: number; y: number } | null>(null);
 
   async function submit(e: FormEvent) {
@@ -330,24 +268,7 @@ function Sidebar({ activeId, view }: { activeId?: string; view?: string }) {
             at={menu}
             onClose={() => setMenu(null)}
             onRename={() => setRenaming(menu.id)}
-            onDelete={async () => {
-              if (
-                !(await confirmBox(
-                  `Delete the project “${menu.name}” with all its tasks, links and logged time? This can't be undone.`,
-                  { ok: "Delete", danger: true },
-                ))
-              )
-                return;
-              await removeProject.mutateAsync(menu.id);
-              if (menu.id === activeId) {
-                const next = projects?.find((x) => x.id !== menu.id);
-                await navigate(
-                  next
-                    ? { to: "/p/$projectId/$view", params: { projectId: next.id, view: view ?? "gantt" } }
-                    : { to: "/" },
-                );
-              }
-            }}
+            onDelete={() => removeProject(menu.id, menu.name)}
           />
         )}
         {adding ? (

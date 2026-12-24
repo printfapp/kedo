@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.1
+
+- A clearer top bar, with each name shown once. The kedo menu, left of the tabs, opens recent files, New workspace… and Open…. The open tab's ▾ has what belongs to its workspace: Save a copy…, Show in Finder and Close workspace.
+- The project's name is now a button at the start of the top bar, with or without the sidebar. Its menu switches projects and has Rename…, Import / Export…, New project… and Delete project…. Import / Export no longer takes room in the bar.
+
 ## 0.3.0
 
 - Dark mode: kedo follows your system's setting, or choose Light or Dark in Settings › Appearance.
